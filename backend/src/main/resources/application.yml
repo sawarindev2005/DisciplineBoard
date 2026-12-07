@@ -1,0 +1,23 @@
+# ค่าทั้งหมดอ่านจาก environment variable ได้ (ใช้ใน docker-compose) ถ้าไม่ตั้งจะใช้ค่าหลัง :
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/discipline?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Bangkok}
+    username: ${DB_USER:discipline}
+    password: ${DB_PASSWORD:discipline_pw}
+  jpa:
+    hibernate:
+      ddl-auto: none        # ตารางสร้างด้วย Flyway ไม่ให้ Hibernate ยุ่ง
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    # ⚠ ใช้เฉพาะตอนพัฒนา: ตอนใช้งานจริงต้องตั้ง JWT_SECRET เองให้ยาว ≥ 32 ตัวอักษร
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-0123456789abcdef}
+    expire-hours: ${JWT_EXPIRE_HOURS:8}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  seed-enabled: ${SEED_ENABLED:true}   # สร้างข้อมูลตัวอย่างตอนฐานข้อมูลยังว่าง

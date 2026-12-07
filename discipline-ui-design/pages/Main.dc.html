@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>อันดับวินัยพนักงาน</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#1F4FD1}a:hover{color:#163BA0}
+select,button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans Thai',sans-serif;color:#151821;background:#F5F6F8;min-height:100vh">
+<header style="background:#FFFFFF;border-bottom:1px solid #E3E6EB;padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;align-items:center;gap:12px">
+<div style="width:40px;height:40px;border-radius:10px;background:#1F4FD1;display:flex;align-items:center;justify-content:center">
+<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14 7 22l5-3 5 3-1.5-8"></path></svg>
+</div>
+<div style="font-weight:700;font-size:18px">ระบบจัดอันดับวินัยพนักงาน</div><a href="AdminEmployees.dc.html" style="margin-left:12px;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#E6ECFB;color:#1A43B8;text-decoration:none;font-weight:600;font-size:15px">เมนูผู้ดูแล</a>
+</div>
+<a href="Login.dc.html" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid #CBD1DA;border-radius:10px;color:#151821;text-decoration:none;font-weight:500;background:#FFFFFF">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+ออกจากระบบ</a>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:32px 24px 48px;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div>
+<h1 style="margin:0;font-size:32px;line-height:1.3">อันดับวินัยพนักงาน</h1>
+<p style="margin:4px 0 0;color:#5B6272;font-size:16px">{{periodLabel}} · พนักงานทั้งหมด 50 คน</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<div style="display:flex;background:#E9ECF1;border-radius:12px;padding:4px;gap:4px">
+<button type="button" aria-pressed="{{isMonth}}" onClick="{{setMonth}}" style="{{monthBtn}}">รายเดือน</button>
+<button type="button" aria-pressed="{{isYear}}" onClick="{{setYear}}" style="{{yearBtn}}">รายปี</button>
+</div>
+<sc-if value="{{isMonth}}" hint-placeholder-val="{{ true }}">
+<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5B6272">เดือน
+<select style="min-height:44px;padding:0 12px;border:1px solid #CBD1DA;border-radius:10px;background:#FFFFFF;font-size:15px;color:#151821"><option>ธันวาคม</option><option>พฤศจิกายน</option><option>ตุลาคม</option></select>
+</label>
+</sc-if>
+<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5B6272">ปี
+<select style="min-height:44px;padding:0 12px;border:1px solid #CBD1DA;border-radius:10px;background:#FFFFFF;font-size:15px;color:#151821"><option>2569</option><option>2568</option></select>
+</label>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:14px">
+<span style="padding:6px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E6EB;font-weight:600">คะแนนเต็ม 100</span>
+<span style="padding:6px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E6EB">ขาด −5</span>
+<span style="padding:6px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E6EB">ลา −1</span>
+<span style="padding:6px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E3E6EB">มาสาย −10</span>
+<span style="padding:6px 4px;color:#5B6272">{{ruleNote}}</span>
+</div>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;display:flex;align-items:center;gap:10px">หัวแถว <span style="font-size:14px;font-weight:500;color:#5B6272">อันดับ 1–3</span></h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+<sc-for list="{{top}}" as="r" hint-placeholder-count="3">
+<article style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="width:52px;height:52px;border-radius:50%;background:#FDF0D5;color:#7A4E00;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">{{r.rank}}</div>
+<span style="font-size:13px;font-weight:600;color:#7A4E00;background:#FDF0D5;padding:4px 12px;border-radius:999px">หัวแถว</span>
+</div>
+<div>
+<div style="font-size:20px;font-weight:600">{{r.name}}</div>
+<div style="font-size:14px;color:#5B6272">{{r.code}} · {{r.dept}}</div>
+</div>
+<div style="display:flex;align-items:baseline;gap:6px">
+<span style="font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums">{{r.score}}</span>
+<span style="color:#5B6272;font-size:14px">/ 100 คะแนน</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-top:1px solid #EEF0F3;padding-top:14px;font-size:14px">
+<div><div style="color:#5B6272;font-size:13px">ขาด</div><div style="font-weight:600">{{r.a}} ครั้ง</div></div>
+<div><div style="color:#5B6272;font-size:13px">ลา</div><div style="font-weight:600">{{r.l}} ครั้ง</div></div>
+<div><div style="color:#5B6272;font-size:13px">มาสาย</div><div style="font-weight:600">{{r.s}} ครั้ง</div></div>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px">
+<section style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:16px;padding:20px 24px">
+<h2 style="margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:10px">กลางแถว <span style="font-size:14px;font-weight:500;color:#5B6272">อันดับ 4–6</span></h2>
+<sc-for list="{{mid}}" as="r" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #EEF0F3">
+<div style="width:40px;height:40px;border-radius:50%;background:#E6ECFB;color:#1A43B8;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{r.rank}}</div>
+<div style="flex:1;min-width:0">
+<div style="font-weight:600">{{r.name}}</div>
+<div style="font-size:13px;color:#5B6272">{{r.dept}} · ขาด {{r.a}} · ลา {{r.l}} · สาย {{r.s}}</div>
+</div>
+<div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{r.score}}</div>
+</div>
+</sc-for>
+</section>
+<section style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:16px;padding:20px 24px">
+<h2 style="margin:0 0 4px;font-size:20px;display:flex;align-items:center;gap:10px">ท้ายแถว <span style="font-size:14px;font-weight:500;color:#5B6272">อันดับ 7–10</span></h2>
+<sc-for list="{{low}}" as="r" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #EEF0F3">
+<div style="width:40px;height:40px;border-radius:50%;background:#ECEEF2;color:#434A59;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{r.rank}}</div>
+<div style="flex:1;min-width:0">
+<div style="font-weight:600">{{r.name}}</div>
+<div style="font-size:13px;color:#5B6272">{{r.dept}} · ขาด {{r.a}} · ลา {{r.l}} · สาย {{r.s}}</div>
+</div>
+<div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{r.score}}</div>
+</div>
+</sc-for>
+</section>
+</div>
+
+<section style="background:#FFFFFF;border:1px solid #E3E6EB;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<h2 style="margin:0;font-size:20px">อันดับอื่นๆ <span style="font-size:14px;font-weight:500;color:#5B6272">ไม่อยู่ในกลุ่ม</span></h2>
+<button type="button" style="min-height:44px;padding:0 18px;border:1px solid #CBD1DA;border-radius:10px;background:#FFFFFF;font-size:15px;font-weight:500;cursor:pointer;color:#151821">ดูทั้งหมด 50 คน</button>
+</div>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
+<thead><tr style="text-align:left;color:#5B6272;font-size:13px">
+<th style="padding:10px 8px;font-weight:500">อันดับ</th><th style="padding:10px 8px;font-weight:500">พนักงาน</th><th style="padding:10px 8px;font-weight:500">แผนก</th><th style="padding:10px 8px;font-weight:500;text-align:right">ขาด</th><th style="padding:10px 8px;font-weight:500;text-align:right">ลา</th><th style="padding:10px 8px;font-weight:500;text-align:right">สาย</th><th style="padding:10px 8px;font-weight:500;text-align:right">คะแนน</th>
+</tr></thead>
+<tbody>
+<sc-for list="{{rest}}" as="r" hint-placeholder-count="3">
+<tr style="border-top:1px solid #EEF0F3">
+<td style="padding:12px 8px;font-weight:600">{{r.rank}}</td>
+<td style="padding:12px 8px">{{r.name}} <span style="color:#5B6272;font-size:13px">{{r.code}}</span></td>
+<td style="padding:12px 8px">{{r.dept}}</td>
+<td style="padding:12px 8px;text-align:right">{{r.a}}</td><td style="padding:12px 8px;text-align:right">{{r.l}}</td><td style="padding:12px 8px;text-align:right">{{r.s}}</td>
+<td style="padding:12px 8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">{{r.score}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1520}}'>
+class Component extends DCLogic {
+  rows(mode) {
+    var month = [
+      ['วราภรณ์ ทองดี','EMP027','บัญชี',0,0,0,'100',1],
+      ['สมชาย ใจดี','EMP014','ฝ่ายขาย',0,0,0,'100',1],
+      ['ณัฐพล แก้วมณี','EMP008','ไอที',0,1,0,'99',3],
+      ['กมลชนก ศรีสุข','EMP041','บุคคล',0,2,0,'98',4],
+      ['ธนากร บุญมา','EMP003','ฝ่ายขาย',1,0,0,'95',5],
+      ['พิมพ์ชนก รัตนพันธ์','EMP019','การตลาด',1,1,0,'94',6],
+      ['อนุชา เพชรรัตน์','EMP033','ไอที',1,2,0,'93',7],
+      ['สุภาวดี จันทร์เพ็ญ','EMP022','บัญชี',1,3,0,'92',8],
+      ['ปิยะพงษ์ สายทอง','EMP045','การตลาด',0,0,1,'90',9],
+      ['รัชนี มณีวงศ์','EMP011','บุคคล',0,1,1,'89',10],
+      ['จิราพร พรหมสุวรรณ','EMP036','ฝ่ายขาย',0,2,1,'88',11],
+      ['ชยพล อินทร์แก้ว','EMP050','ไอที',1,0,1,'85',12],
+      ['ศิริพร คงสมบัติ','EMP029','การตลาด',2,1,1,'79',13]
+    ];
+    var year = [
+      ['วราภรณ์ ทองดี','EMP027','บัญชี',0,3,0,'99.75',1],
+      ['สมชาย ใจดี','EMP014','ฝ่ายขาย',1,2,0,'99.42',2],
+      ['กมลชนก ศรีสุข','EMP041','บุคคล',2,3,0,'98.92',3],
+      ['ณัฐพล แก้วมณี','EMP008','ไอที',0,4,1,'98.83',4],
+      ['ธนากร บุญมา','EMP003','ฝ่ายขาย',2,5,0,'98.75',5],
+      ['รัชนี มณีวงศ์','EMP011','บุคคล',1,6,1,'98.25',6],
+      ['อนุชา เพชรรัตน์','EMP033','ไอที',2,8,1,'97.67',7],
+      ['พิมพ์ชนก รัตนพันธ์','EMP019','การตลาด',3,4,1,'97.58',8],
+      ['สุภาวดี จันทร์เพ็ญ','EMP022','บัญชี',4,6,1,'97.00',9],
+      ['ปิยะพงษ์ สายทอง','EMP045','การตลาด',1,3,3,'96.83',10],
+      ['จิราพร พรหมสุวรรณ','EMP036','ฝ่ายขาย',4,7,2,'96.08',11],
+      ['ชยพล อินทร์แก้ว','EMP050','ไอที',3,2,3,'96.08',11],
+      ['ศิริพร คงสมบัติ','EMP029','การตลาด',5,9,3,'94.67',13]
+    ];
+    return (mode === 'year' ? year : month).map(function (r) {
+      return { name: r[0], code: r[1], dept: r[2], a: r[3], l: r[4], s: r[5], score: r[6], rank: r[7] };
+    });
+  }
+  renderVals() {
+    var mode = (this.state && this.state.mode) || 'month';
+    var rows = this.rows(mode);
+    var on = 'min-height:40px;padding:0 18px;border:0;border-radius:9px;background:#FFFFFF;color:#151821;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(20,24,33,.12)';
+    var off = 'min-height:40px;padding:0 18px;border:0;border-radius:9px;background:transparent;color:#434A59;font-size:15px;font-weight:500;cursor:pointer';
+    var self = this;
+    return {
+      top: rows.slice(0, 3), mid: rows.slice(3, 6), low: rows.slice(6, 10), rest: rows.slice(10),
+      isMonth: mode === 'month', isYear: mode === 'year',
+      monthBtn: mode === 'month' ? on : off, yearBtn: mode === 'year' ? on : off,
+      periodLabel: mode === 'month' ? 'ประจำเดือนธันวาคม 2569' : 'ประจำปี 2569',
+      ruleNote: mode === 'month' ? 'คะแนนเท่ากันได้อันดับเท่ากัน' : 'คะแนนรายปี = เฉลี่ยคะแนนรายเดือน 12 เดือน',
+      setMonth: function () { self.setState({ mode: 'month' }); },
+      setYear: function () { self.setState({ mode: 'year' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
