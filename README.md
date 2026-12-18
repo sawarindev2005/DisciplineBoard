@@ -25,6 +25,7 @@ DisciplineBoard/
 └── docker-compose.yml     รันทั้งระบบ: db (MySQL) + backend + frontend
 ```
 รายละเอียดเชิงลึก: [frontend/README.md](frontend/README.md) · [backend/README.md](backend/README.md) (มีสัญญา API ทุก endpoint)
+สำหรับ Claude Code (AI ผู้ช่วยเขียนโค้ด): [CLAUDE.md](CLAUDE.md) สรุปคำสั่ง สถาปัตยกรรม และข้อควรระวังของโปรเจกต์
 
 ## วิธีรัน
 
@@ -58,6 +59,15 @@ npm run dev
 ```
 เปิด http://localhost:5173 (ถ้า backend ไม่ได้อยู่ที่ `http://localhost:8080` ให้แก้ `VITE_API_URL` ใน `frontend/.env`)
 
+### แก้ปัญหาที่เจอบ่อย
+| อาการ | สาเหตุ / วิธีแก้ |
+|---|---|
+| `port is already allocated` (3000 หรือ 8080) | มีโปรแกรมอื่นใช้พอร์ตนั้นอยู่ ดูด้วย `docker ps` แล้วหยุดตัวนั้นก่อน หรือเปลี่ยนพอร์ตใน `docker-compose.yml` (ต้องแก้ `VITE_API_URL` ให้ตรงพอร์ต backend และเพิ่มที่อยู่หน้าเว็บใหม่ใน `CORS_ORIGINS` ด้วย) |
+| `failed to connect to the docker API` | Docker Desktop ยังไม่เปิด เปิดแล้วรอจนสถานะพร้อมก่อนรันใหม่ |
+| login ไม่ได้ทั้งที่รหัสถูก | ข้อมูลใน volume อาจเป็นของเก่า ล้างด้วย `docker compose down -v` แล้วรันใหม่ (ข้อมูลทั้งหมดจะหาย) |
+| เปิดหน้าเว็บได้แต่ขึ้น error เชื่อมต่อไม่ได้ | backend ยังไม่พร้อม (ครั้งแรกใช้เวลา) หรือ `VITE_API_URL` ไม่ตรงกับที่อยู่ backend จริง |
+| แก้ `VITE_API_URL` แล้วไม่เปลี่ยน | ค่านี้ถูกฝังตอน build ต้องรัน `docker compose up --build` ใหม่ |
+
 ## บัญชีตัวอย่าง
 ระบบสร้างข้อมูลตัวอย่างให้เองตอนฐานข้อมูลยังว่าง
 
@@ -69,11 +79,81 @@ npm run dev
 EMP050 จะถูกบังคับเปลี่ยนรหัสผ่านตอน login ครั้งแรก (ไว้ทดสอบ flow นี้) · พนักงานที่เพิ่มใหม่ รหัสผ่านเริ่มต้นเท่ากับรหัสพนักงาน
 ⚠ เป็นข้อมูลสำหรับพัฒนาเท่านั้น ตอนใช้งานจริงต้องปิดข้อมูลตัวอย่าง (`SEED_ENABLED=false`) และเปลี่ยนรหัสผ่าน/`JWT_SECRET`
 
-## ทดสอบ
+## การทดสอบ (Test)
+
+### เทสคืออะไร
+เทสคือโค้ดที่ **รันโค้ดจริงของเรา แล้วเช็กว่าผลตรงที่คาด** ข้อดีคือเวลาแก้โค้ดภายหลังแล้วของเก่าพัง เทสจะ "แดง" ทันที
+โดยไม่ต้องไล่กดหน้าเว็บเองทุกครั้ง
+
+ทุกเทสเขียนด้วยรูปแบบเดียวกัน เรียกว่า **Arrange → Act → Assert**
+1. **Arrange** จัดข้อมูลที่ต้องใช้ (เช่น พนักงาน 3 คน มีคนหนึ่งสาย 1 ครั้ง)
+2. **Act** เรียกสิ่งที่จะเทส (เช่น `rank(2026, 12)`)
+3. **Assert** ตรวจผล (เช่น คนที่สายต้องได้ 90 คะแนน)
+
+### เทสมี 3 ระดับ (พีระมิด)
+| ระดับ | ทดสอบอะไร | ความเร็ว | ในโปรเจกต์นี้ |
+|---|---|---|---|
+| Unit | ฟังก์ชัน/คลาสเดียว แยกจากของข้างนอก | เร็วมาก | `date.test.ts`, `score.test.ts`, `RankingServiceTest` |
+| Integration | หลายชิ้นต่อกัน | ปานกลาง | เทสหน้าเว็บ (React Testing Library), เทส API ผ่าน MockMvc + ฐานข้อมูล H2 |
+| End-to-end | เบราว์เซอร์จริง + ระบบจริงทั้งชุด | ช้า | ยังไม่มี (ทดลองด้วยมือผ่าน Docker แล้ว) |
+
+เขียนระดับล่างให้เยอะ ระดับบนให้น้อย เพราะล่างเร็วและชี้จุดพังได้ชัด
+
+**Mock (ของปลอม)** คือของจำลองมาแทนของจริง เพื่อให้เทสเร็วและไม่พึ่งของข้างนอก เช่น เทสหน้า Login โดยปลอม API ให้ตอบ 401
+หรือเทส `RankingService` โดยปลอม repository ให้คืนข้อมูลที่เรากำหนดเอง
+
+### อะไรควรเทส
+เทสกติกาที่ถ้าผิดแล้วเสียหายจริง: การคำนวณคะแนน/อันดับ, สิทธิ์ (ใครเข้าอะไรได้), ข้อมูลซ้ำ (409), การแปลงปี พ.ศ./ค.ศ., การ validate ฟอร์ม
+ไม่จำเป็นต้องเทสทุกบรรทัด และไม่ต้องเทสหน้าตา CSS
+
+### วิธีรัน
 ```powershell
-cd backend ; ./mvnw test          # integration test ของ API (ไม่ต้องใช้ Docker/MySQL)
-cd frontend ; npm run typecheck   # ตรวจชนิดข้อมูล TypeScript
-cd frontend ; npm run build       # build หน้าเว็บ
+cd frontend ; npm test              # เทสหน้าเว็บทั้งหมด (Vitest) รันรอบเดียว
+cd frontend ; npm run test:watch    # รันซ้ำอัตโนมัติทุกครั้งที่บันทึกไฟล์ (ตอนเขียนเทส)
+cd frontend ; npm run typecheck     # ตรวจชนิดข้อมูล TypeScript
+cd frontend ; npm run build         # build หน้าเว็บ
+cd backend ; ./mvnw test            # เทสฝั่ง API (ไม่ต้องใช้ Docker/MySQL ใช้ H2 ในหน่วยความจำ)
+```
+
+รันเฉพาะบางเทส (ตอนกำลังแก้เรื่องใดเรื่องหนึ่ง จะได้ไม่ต้องรอทั้งหมด):
+```powershell
+cd frontend ; npx vitest run src/utils/date.test.ts      # ไฟล์เดียว
+cd frontend ; npx vitest run -t "บวก 543"                # เทสที่ชื่อมีข้อความนี้
+cd backend ; ./mvnw test -Dtest=RankingServiceTest       # คลาสเดียว
+cd backend ; ./mvnw test -Dtest=RankingServiceTest#tiesShareRankThenSkip   # เมธอดเดียว
+```
+
+### ไฟล์เทสอยู่ที่ไหน
+- **Frontend**: วางไว้ข้างไฟล์ที่เทส ชื่อ `*.test.ts(x)` เช่น `src/utils/date.ts` ↔ `src/utils/date.test.ts`
+  ตัวช่วยอยู่ที่ `src/test/` (`setup.ts` ล้างค่าก่อนแต่ละเทส, `utils.tsx` มี `renderApp` ห่อ Router + AuthProvider)
+- **Backend**: `backend/src/test/java/com/discipline/`
+  - `ApiTestBase` — คลาสแม่ ใช้ร่วมกัน (login, ยิง request) และให้ทุกเทส "ย้อนกลับ" ข้อมูลหลังจบ (`@Transactional`)
+  - `AuthApiTest`, `EmployeeApiTest`, `EventApiTest`, `RankingApiTest`, `ScoreRulesApiTest` — เทส API แยกตามหัวข้อ
+  - `service/RankingServiceTest` — unit test ของการคำนวณคะแนน/อันดับ ด้วยข้อมูลที่กำหนดเอง
+
+### อ่านผลเมื่อเทสแดง
+1. ดูชื่อเทสที่แดง (ตั้งชื่อเป็นภาษาไทยบอกว่าควรเกิดอะไร)
+2. ดูบรรทัด `expected: <ค่าที่คาด> but was: <ค่าที่ได้จริง>`
+3. แยกให้ออกว่า **โค้ดผิด** (แก้โค้ด) หรือ **กติกาเปลี่ยนจริง** (แก้เทสให้ตรงกติกาใหม่)
+   ห้ามแก้เทสให้ผ่านเฉยๆ โดยไม่เข้าใจว่าทำไมมันแดง
+
+### เพิ่มเทสใหม่ (ตัวอย่าง)
+ฟังก์ชันใน `src/utils/score.ts` — เพิ่มเทสไว้ใน `score.test.ts`:
+```ts
+import { formatScore } from './score'
+
+it('คะแนนที่เป็นจำนวนเต็มไม่แสดงทศนิยม', () => {
+  expect(formatScore(95)).toBe('95')        // Arrange + Act + Assert ในบรรทัดเดียว
+})
+```
+เทส API ฝั่ง backend — เพิ่มเมธอดในคลาสที่ตรงหัวข้อ (extends `ApiTestBase` อยู่แล้ว):
+```java
+@Test
+@DisplayName("รหัสพนักงานซ้ำ → 409")
+void duplicateCode() throws Exception {
+    call(POST("/api/employees"), adminToken(),
+         "{\"employeeCode\":\"EMP001\",\"fullName\":\"ซ้ำ\",\"department\":\"ไอที\"}", 409);
+}
 ```
 
 ## สถานะ
